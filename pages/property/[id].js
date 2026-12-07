@@ -1,90 +1,320 @@
-import { Box, Flex, Spacer, Text, Avatar } from "@chakra-ui/react"
-import { FaBed, FaBath } from "react-icons/fa"
-import { BsGridFill } from "react-icons/bs"
-import { GoVerified } from "react-icons/go"
-import millify from "millify"
+import { useState, useEffect } from "react";
+import { Box, Flex, Text, Avatar, Image } from "@chakra-ui/react";
+import { FaBed, FaBath } from "react-icons/fa";
+import { BsGridFill } from "react-icons/bs";
+import { GoVerified } from "react-icons/go";
+import millify from "millify";
 
-import { baseUrl, fetchApi } from "../../utils/fetchApi"
-import ImageScrollbar from "../../components/ImageScrollbar"
+import { baseUrl, fetchApi } from "../../utils/fetchApi";
 
-const PropertyDetails = ({ propertyDetails: { price, rentFrequency, rooms, title, baths, area, agency, isVerified, description, type, purpose, furnishingStatus, amenities, photos } }) => (
-    <Box maxWidth="1000px" margin="auto" p="4" >
-        {
-            photos && <ImageScrollbar data={ photos } />
-        }
-        <Box width="full" p="6">
-            <Flex paddingTop="2" alignItems="center" justifyContent="space-between">
-                <Flex alignItems="center">
-                    <Box paddingRight="3" color="green.400">{isVerified && <GoVerified />}</Box>
-                    <Text fontWeight="bold" fontSize="lg">
-                        AED {millify(price)}{rentFrequency && `/${rentFrequency}`}
-                    </Text>
-                </Flex>
-                <Box>
-                    <Avatar size="sm" src={agency?.logo?.url}/>
-                </Box>
-            </Flex>
-            <Flex alignItems="center" justifyContent="space-between" p="1" w="250px" color="blue.400">
-                {rooms} <FaBed /> | {baths} <FaBath /> | {millify(area)} sqft <BsGridFill />
-            </Flex>
-            <Box marginTop="2">
-                <Text fontSize="lg" marginBottom="2" fontWeight="bold">
-                    { title }
-                </Text>
-                <Text lineHeight="2" color="gray.600">
-                    {description}
-                </Text>
-            </Box>
-            <Flex flexWrap="wrap" textTransform="uppercase" justifyContent="space-between">
-                <Flex justifyContent="space-between" w="400px" borderBottom="1px" borderColor="gray.100" p="3">
-                    <Text>Type</Text>
-                    <Text fontWeight="bold" >{type}</Text>
-                </Flex>
-                <Flex justifyContent="space-between" w="400px" borderBottom="1px" borderColor="gray.100" p="3">
-                    <Text>Purpose</Text>
-                    <Text fontWeight="bold" >{purpose}</Text>
-                </Flex>
-                {furnishingStatus && (
-                    <Flex justifyContent="space-between" w="400px" borderBottom="1px" borderColor="gray.100" p="3">
-                    <Text>Furnishing Status</Text>
-                    <Text fontWeight="bold" >{furnishingStatus}</Text>
-                </Flex>
-                )}
-            </Flex>
-            <Box>
-                {amenities.length && <Text fontSize="2xl" fontWeight="black" marginTop="5">Amenities</Text>}
-                <Flex flexWrap="wrap">
-                    {amenities?.map((item) => (
-                        item.amenities.map((amenity) => (
-                            <Text 
-                                key={amenity.text}
-                                fontWeight="bold"
-                                color="blue.400"
-                                fontSize="l"
-                                p="2"
-                                bg="gray.200"
-                                m="1"
-                                borderRadius="5"
-                            >
-                                {amenity.text}
-                            </Text>
-                        ))
-                    ))}
-                </Flex>
+const PropertyDetails = ({ propertyDetails }) => {
+    const [savedProperty, setSavedProperty] = useState(null);
 
-            </Box>
-        </Box>
-    </Box>
-)
+    useEffect(() => {
+    try {
+      const storedProperty = sessionStorage.getItem("selectedProperty");
 
-export default PropertyDetails
-
-export async function getServerSideProps({ params: { id,  } }) {
-  const data = await fetchApi(`${baseUrl}/properties/detail?externalID=${id}`)
-
-  return {
-    props: {
-        propertyDetails: data
+      if (storedProperty) {
+        setSavedProperty(JSON.parse(storedProperty));
+      }
+    } catch (error) {
+      console.error("Unable to load saved property:", error);
     }
+  }, []);
+
+  // Prefer complete API details; use saved search data as fallback.
+  const property = propertyDetails || savedProperty;
+
+  if (!property) {
+    return (
+      <Text p="5">
+        Property details are unavailable. Please return to search and select a property.
+      </Text>
+    );
+  }
+
+  const {
+    coverPhoto,
+    price,
+    rentFrequency,
+    rooms,
+    title,
+    baths,
+    area,
+    agency,
+    isVerified,
+    description,
+    type,
+    purpose,
+    furnishingStatus,
+    contactName,
+    phoneNumber,
+  } = property;
+
+  const amenities = Array.isArray(property.amenities)
+  ? property.amenities
+  : [];
+
+  const savedImage = property._displayImage;
+
+const coverImage =
+  (typeof savedImage === "string" ? savedImage : savedImage?.src) ||
+  (typeof coverPhoto === "string"
+    ? coverPhoto
+    : coverPhoto?.url_1 || coverPhoto?.url || "");
+
+
+const propertyTitle =
+  typeof title === "string" ? title : title?.en || "Property";
+
+const propertyDescription =
+  typeof description === "string"
+    ? description
+    : description?.en || "Description unavailable.";
+
+const mobile = phoneNumber?.mobile || phoneNumber?.phone;
+const whatsapp = phoneNumber?.whatsapp;
+
+const whatsappLink = whatsapp
+  ? `https://wa.me/${whatsapp.replace(/\D/g, "")}`
+  : null;
+
+  return (
+    <Box maxWidth="1000px" margin="auto" p="4">
+        {!propertyDetails && (
+            <Box
+                bg="orange.50"
+                color="orange.800"
+                p="3"
+                borderRadius="md"
+                mb="4"
+            >
+                Showing available search results. Additional property details
+                are temporarily unavailable.
+            </Box>
+        )}
+      <Box width="full" p="6">
+        {coverImage ? (
+  <Image
+    src={coverImage}
+    alt={propertyTitle}
+    width="100%"
+    height={{ base: "250px", md: "450px" }}
+    objectFit="cover"
+    borderRadius="lg"
+    mb="6"
+  />
+) : (
+  <Box
+    width="100%"
+    height="300px"
+    bg="gray.100"
+    borderRadius="lg"
+    display="flex"
+    alignItems="center"
+    justifyContent="center"
+    mb="6"
+  >
+    <Text color="gray.500">
+      Property image unavailable
+    </Text>
+  </Box>
+)}
+        <Flex
+          paddingTop="2"
+          alignItems="center"
+          justifyContent="space-between"
+        >
+          <Flex alignItems="center">
+            <Box paddingRight="3" color="green.400">
+              {isVerified && <GoVerified />}
+            </Box>
+
+            <Text fontWeight="bold" fontSize="lg">
+              AED {millify(price || 0)}
+              {rentFrequency && `/${rentFrequency}`}
+            </Text>
+          </Flex>
+
+          <Avatar size="sm" src={agency?.logo?.url} />
+        </Flex>
+
+        <Flex
+          alignItems="center"
+          justifyContent="space-between"
+          p="1"
+          w="250px"
+          color="blue.400"
+        >
+          {rooms} <FaBed /> | {baths} <FaBath /> |{" "}
+          {millify(area || 0)} sqft <BsGridFill />
+        </Flex>
+
+        <Box marginTop="2">
+          <Text fontSize="lg" marginBottom="2" fontWeight="bold">
+            {propertyTitle}
+          </Text>
+
+          <Text lineHeight="2" color="gray.600" whiteSpace="pre-line">
+            {propertyDescription}
+          </Text>
+        </Box>
+
+        <Box
+  mt="8"
+  p="5"
+  border="1px"
+  borderColor="gray.200"
+  borderRadius="lg"
+  boxShadow="sm"
+>
+  <Text fontSize="xl" fontWeight="bold" mb="4">
+    Contact Agent
+  </Text>
+
+  <Flex alignItems="center" gap="4">
+    <Avatar
+      size="lg"
+      src={agency?.logo?.url}
+      name={agency?.name}
+    />
+
+    <Box>
+      <Text fontWeight="bold" fontSize="lg">
+        {agency?.name}
+      </Text>
+
+      <Text color="gray.600">
+        {contactName || "Property Agent"}
+      </Text>
+    </Box>
+  </Flex>
+
+  {mobile && (
+    <Box mt="4">
+      <Text color="gray.600" mb="2">
+        Phone: {mobile}
+      </Text>
+
+      <a href={`tel:${mobile}`}>
+        <Text color="blue.500" fontWeight="bold">
+          Call Agent
+        </Text>
+      </a>
+    </Box>
+  )}
+
+  {whatsappLink && (
+    <Box mt="3">
+      <a
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Text color="green.500" fontWeight="bold">
+          Contact on WhatsApp
+        </Text>
+      </a>
+    </Box>
+  )}
+</Box>
+
+        <Flex
+          flexWrap="wrap"
+          textTransform="uppercase"
+          justifyContent="space-between"
+        >
+          <Flex
+            justifyContent="space-between"
+            w="400px"
+            borderBottom="1px"
+            borderColor="gray.100"
+            p="3"
+          >
+            <Text>Type</Text>
+            <Text fontWeight="bold">{type}</Text>
+          </Flex>
+
+          <Flex
+            justifyContent="space-between"
+            w="400px"
+            borderBottom="1px"
+            borderColor="gray.100"
+            p="3"
+          >
+            <Text>Purpose</Text>
+            <Text fontWeight="bold">{purpose}</Text>
+          </Flex>
+
+          {furnishingStatus && (
+            <Flex
+              justifyContent="space-between"
+              w="400px"
+              borderBottom="1px"
+              borderColor="gray.100"
+              p="3"
+            >
+              <Text>Furnishing Status</Text>
+              <Text fontWeight="bold">{furnishingStatus}</Text>
+            </Flex>
+          )}
+        </Flex>
+
+        {amenities.length > 0 && (
+          <Box>
+            <Text fontSize="2xl" fontWeight="black" marginTop="5">
+              Amenities
+            </Text>
+
+            <Flex flexWrap="wrap">
+              {amenities.flatMap((group) =>
+                (group.amenities || []).map((amenity) => (
+                  <Text
+                    key={`${group.externalGroupID}-${amenity.externalID}`}
+                    fontWeight="bold"
+                    color="blue.400"
+                    fontSize="md"
+                    p="2"
+                    bg="gray.200"
+                    m="1"
+                    borderRadius="5"
+                  >
+                    {amenity.text}
+                  </Text>
+                ))
+              )}
+            </Flex>
+          </Box>
+        )}
+      </Box>
+    </Box>
+  );
+};
+
+export default PropertyDetails;
+
+export async function getServerSideProps({ params: { id } }) {
+  try {
+    const response = await fetchApi("/property-details", {
+      langs: "en",
+      external_id: id,
+    });
+
+    return {
+      props: {
+        propertyDetails: response?.data || null,
+      },
+    };
+  } catch (error) {
+    console.error("Property details page error:", {
+      status: error.response?.status,
+      message: error.message,
+    });
+
+    return {
+      props: {
+        propertyDetails: null,
+      },
+    };
   }
 }

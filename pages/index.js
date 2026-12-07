@@ -45,7 +45,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
       <Flex flexWrap="wrap">
         {
           propertiesForRent.map((property) => (
-            <Property property={property} key={property.id} />
+            <Property property={property} key={property.externalID} />
           ))
         }
       </Flex>
@@ -62,7 +62,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
        <Flex flexWrap="wrap">
        {
           propertiesForSale.map((property) => (
-            <Property property={property} key={property.id} />
+            <Property property={property} key={property.externalID} />
           ))
         }
       </Flex>
@@ -70,14 +70,38 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
   )
 }
 
-export async function getStaticProps() {
-  const propertyForSale = await fetchApi(`${baseUrl}/properties/list?locationExternalIDs=5002&purpose=for-sale&hitsPerPage=6`)
-  const propertyForRent = await fetchApi(`${baseUrl}/properties/list?locationExternalIDs=5002&purpose=for-rent&hitsPerPage=6`)
 
-  return {
-    props: {
-      propertiesForSale: propertyForSale?.hits,
-      propertiesForRent: propertyForRent?.hits
-    } 
+
+export async function getStaticProps() {
+  try {
+    // Properties for sale
+    const propertyForSale = await fetchApi(
+      `${baseUrl}/search-property?location_ids=5002&property_type=apartments&purpose=for-sale&page=1&completion_status=completed&langs=en`
+    );
+
+    // Properties for rent
+    const propertyForRent = await fetchApi(
+      `${baseUrl}/search-property?location_ids=5002&property_type=apartments&purpose=for-rent&rent_frequency=yearly&page=1&langs=en`
+    );
+
+    return {
+      props: {
+        propertiesForSale: propertyForSale?.data?.properties || [],
+        propertiesForRent: propertyForRent?.data?.properties || [],
+      },
+      revalidate: 3600,
+    };
+  } catch (error) {
+    console.error("Homepage property fetching failed:", error.message);
+
+    return {
+      props: {
+        propertiesForSale: [],
+        propertiesForRent: [],
+      },
+      revalidate: 300,
+    };
   }
 }
+
+

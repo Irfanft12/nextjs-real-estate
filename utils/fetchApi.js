@@ -1,15 +1,26 @@
+
 import axios from "axios";
 
-export const baseUrl = "https://bayut.p.rapidapi.com"
+export const baseUrl = "https://bayut17.p.rapidapi.com";
 
+export const fetchApi = async (endpoint, params = {}) => {
+  try {
+    const { data } = await axios.get(`${baseUrl}${endpoint}`, {
+      params,
+      headers: {
+        "X-RapidAPI-Key": process.env.RAPIDAPI_KEY,
+        "X-RapidAPI-Host": "bayut17.p.rapidapi.com",
+      },
+    });
 
-export const fetchApi = async (url) => {
-    const { data } = await axios.get((url), {
-        headers: {
-            'X-RapidAPI-Key': '6612e37dd2mshcda1b49d16f7cabp1ad1fajsnfec3923d3eae',
-            'X-RapidAPI-Host': 'bayut.p.rapidapi.com'
-          }
-    })
+    return data;
+  } catch (error) {
+    console.error("Bayut API Error:", {
+      status: error.response?.status,
+      response: error.response?.data,
+      endpoint,
+    });
 
-    return data
-}
+    throw error;
+  }
+};

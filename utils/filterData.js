@@ -54,12 +54,11 @@ export const filterData = [
     },
     {
       items: [
-        { name: 'Lowest Price', value: 'price-asc' },
-        { name: 'Highest Price', value: 'price-des' },
-        { name: 'Newest', value: 'date-asc' },
-        { name: 'Oldest', value: 'date-desc' },
-        { name: 'Verified', value: 'verified-score' },
-        { name: 'City Level Score', value: 'city-level-score' },
+        { name: "Popular", value: "popular" },
+        { name: "Lowest Price", value: "lowest_price" },
+        { name: "Highest Price", value: "highest_price" },
+        { name: "Newest", value: "latest" },
+        { name: "Verified", value: "verified" },
       ],
       placeholder: 'Sort',
       queryName: 'sort',
@@ -119,77 +118,25 @@ export const filterData = [
     },
     {
       items: [
-        { name: 'Apartment', value: '4' },
-        { name: 'Townhouses', value: '16' },
-        { name: 'Villas', value: '3' },
-        { name: 'Penthouses', value: '18' },
-        { name: 'Hotel Apartments', value: '21' },
-        { name: 'Villa Compound', value: '19' },
-        { name: 'Residential Plot', value: '14' },
-        { name: 'Residential Floor', value: '12' },
-        { name: 'Residential Building', value: '17' },
+        { name: "All Residential", value: "residential" },
+        { name: "Apartment", value: "apartments" },
+        { name: "Townhouses", value: "townhouses" },
+        { name: "Villas", value: "villas" },
+        { name: "Penthouses", value: "penthouse" },
+        { name: "Hotel Apartments", value: "hotel-apartments" },
+        { name: "Villa Compound", value: "villa-compound" },
+        { name: "Residential Plots", value: "residential-plots" },
+        { name: "Residential Floors", value: "residential-floors" },
+        { name: "Residential Buildings", value: "residential-building" },
       ],
-      placeholder: 'Property Type',
-      queryName: 'categoryExternalID',
+      placeholder: "Property Type",
+      queryName: "propertyType",
     },
   ];
   
   export const getFilterValues = (filterValues) => {
-    const {
-      purpose,
-      rentFrequency,
-      categoryExternalID,
-      minPrice,
-      maxPrice,
-      areaMax,
-      roomsMin,
-      bathsMin,
-      sort,
-      locationExternalIDs,
-    } = filterValues;
-  
-    const values = [
-      {
-        name: 'purpose',
-        value: purpose,
-      },
-      {
-        name: 'rentFrequency',
-        value: rentFrequency,
-      },
-      {
-        name: 'minPrice',
-        value: minPrice,
-      },
-      {
-        name: 'maxPrice',
-        value: maxPrice,
-      },
-      {
-        name: 'areaMax',
-        value: areaMax,
-      },
-      {
-        name: 'roomsMin',
-        value: roomsMin,
-      },
-      {
-        name: 'bathsMin',
-        value: bathsMin,
-      },
-      {
-        name: 'sort',
-        value: sort,
-      },
-      {
-        name: 'locationExternalIDs',
-        value: locationExternalIDs,
-      },
-      {
-        name: 'categoryExternalID',
-        value: categoryExternalID,
-      },
-    ];
-  
-    return values;
+    return Object.entries(filterValues).map(([name, value]) => ({
+        name,
+        value,
+      }));
   };

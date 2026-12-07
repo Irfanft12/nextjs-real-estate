@@ -3,7 +3,11 @@ const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
   images: {
-    domains: ['bayut-production.s3.eu-central-1.amazonaws.com']
+    domains: [
+      "images.byt.com",
+      "bayut-production.s3.eu-central-1.amazonaws.com",
+    ],
+    
   }
 }
 
