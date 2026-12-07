@@ -1,34 +1,89 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Real Estate Property Finder
+
+A responsive real estate property listing application built with Next.js and React. Browse properties for sale and rent, explore detailed property information, and filter listings based on your preferences.
+
+**Live Demo:** https://nextjs-real-estate.vercel.app/
+
+## Features
+
+- **Property Listings:** Browse properties available for sale and rent.
+- **Property Search:** Filter listings by purpose, price, property type and other criteria.
+- **Sorting Options:** Sort properties by popularity, price, newest listings and verification.
+- **Property Details:** View property images, descriptions, pricing, bedrooms, bathrooms, area and amenities.
+- **Agent Contact:** Contact property agents through phone or WhatsApp when contact details are available.
+- **Responsive Interface:** User-friendly layout built with Chakra UI.
+- **API Integration:** Fetch real estate listings using the Bayut API.
+- **Error Handling:** Graceful handling of API errors and unavailable property information.
+
+## Technologies Used
+
+- Next.js
+- React.js
+- JavaScript (ES6+)
+- Chakra UI
+- Axios
+- Framer Motion
+- React Icons
+- Bayut API (RapidAPI)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Irfanft12/nextjs-real-estate.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd nextjs-real-estate
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+RAPIDAPI_KEY=your_rapidapi_key
+```
+
+Add your own RapidAPI key for the Bayut API.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## API Integration
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+This application uses the Bayut API through RapidAPI to retrieve property listings and property information.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+API credentials are managed through environment variables and should never be committed to the repository.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+The application is deployed on Vercel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Live Website:** https://nextjs-real-estate.vercel.app/
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Author
 
-## Deploy on Vercel
+**Irfan Ahmad**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Senior Front-End Developer
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- GitHub: https://github.com/Irfanft12
+
+---
+
+*Built with Next.js and React.*
