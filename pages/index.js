@@ -6,7 +6,7 @@ import Property from "../components/Property"
 
 const Banner = (props) => (
   <Flex flexWrap=" wrap" justifyContent="center" alignItems="center" m="10" >
-    <Image src={props.imageUrl} width={500} height={300} alt="Banner" />
+    <Image src={props.imageUrl} width={500} height={300} alt="Banner" priority={props.purpose === "RENT A HOME"} />
     <Box p="5">
       <Text color="gray.500" fontSize="sm" fontWeight="medium">{props.purpose}</Text>
       <Text fontSize="3xl" fontWeight="bold">
@@ -27,8 +27,6 @@ const Banner = (props) => (
 )
 
 export default function Home({ propertiesForSale, propertiesForRent }) {
-
-  console.log(propertiesForSale, propertiesForRent)
 
   return (
     <Box>

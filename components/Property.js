@@ -31,10 +31,18 @@ const Property = ({ property }) => {
       : title?.en || "Property";
 
   // Use the larger image when available
-  const imageUrl =
-    coverPhoto?.url_1 ||
-    coverPhoto?.url ||
-    defaultImage;
+  const rawImageUrl =
+  coverPhoto?.url_1 ||
+  coverPhoto?.url ||
+  defaultImage;
+
+const imageUrl =
+  typeof rawImageUrl === "string"
+    ? rawImageUrl.replace(
+        "images.byt.com",
+        "images.bayut.com"
+      )
+    : defaultImage;
 
   const [imageSrc, setImageSrc] = useState(imageUrl);
 
