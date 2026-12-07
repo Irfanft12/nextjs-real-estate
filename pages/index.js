@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Flex, Box, Text, Button } from "@chakra-ui/react"
-import { baseUrl, fetchApi } from "../utils/fetchApi"
+import { fetchApi } from "../utils/fetchApi";
 import Property from "../components/Property"
 
 const Banner = (props) => (
@@ -44,7 +44,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
         />
       <Flex flexWrap="wrap">
         {
-          propertiesForRent.map((property) => (
+          propertiesForRent.slice(0, 6).map((property) => (
             <Property property={property} key={property.externalID} />
           ))
         }
@@ -61,7 +61,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
        />
        <Flex flexWrap="wrap">
        {
-          propertiesForSale.map((property) => (
+          propertiesForSale.slice(0, 6).map((property) => (
             <Property property={property} key={property.externalID} />
           ))
         }
@@ -72,27 +72,49 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
 
 
 
+
 export async function getStaticProps() {
   try {
     // Properties for sale
     const propertyForSale = await fetchApi(
-      `${baseUrl}/search-property?location_ids=5002&property_type=apartments&purpose=for-sale&page=1&completion_status=completed&langs=en`
+      "/search-property",
+      {
+        location_ids: 5002,
+        property_type: "apartments",
+        purpose: "for-sale",
+        page: 1,
+        completion_status: "completed",
+        langs: "en",
+      }
     );
 
     // Properties for rent
     const propertyForRent = await fetchApi(
-      `${baseUrl}/search-property?location_ids=5002&property_type=apartments&purpose=for-rent&rent_frequency=yearly&page=1&langs=en`
+      "/search-property",
+      {
+        location_ids: 5002,
+        property_type: "apartments",
+        purpose: "for-rent",
+        rent_frequency: "yearly",
+        page: 1,
+        langs: "en",
+      }
     );
 
     return {
       props: {
-        propertiesForSale: propertyForSale?.data?.properties || [],
-        propertiesForRent: propertyForRent?.data?.properties || [],
+        propertiesForSale:
+          propertyForSale?.data?.properties || [],
+        propertiesForRent:
+          propertyForRent?.data?.properties || [],
       },
       revalidate: 3600,
     };
   } catch (error) {
-    console.error("Homepage property fetching failed:", error.message);
+    console.error(
+      "Homepage property fetching failed:",
+      error.message
+    );
 
     return {
       props: {
@@ -103,5 +125,6 @@ export async function getStaticProps() {
     };
   }
 }
+
 
 

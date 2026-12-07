@@ -8,7 +8,7 @@ import { BsGridFill } from "react-icons/bs";
 import { GoVerified } from "react-icons/go";
 import millify from "millify";
 
-import defaultImage from "../assets/images/house.jpg";
+const defaultImage = "/images/house.jpg";
 
 const Property = ({ property }) => {
   const {
