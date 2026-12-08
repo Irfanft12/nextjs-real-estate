@@ -4,13 +4,15 @@ import { FaBed, FaBath } from "react-icons/fa";
 import { BsGridFill } from "react-icons/bs";
 import { GoVerified } from "react-icons/go";
 import millify from "millify";
+import DOMPurify from "isomorphic-dompurify";
 
 import { baseUrl, fetchApi } from "../../utils/fetchApi";
 
 const PropertyDetails = ({ propertyDetails }) => {
-    const [savedProperty, setSavedProperty] = useState(null);
+  
+  const [savedProperty, setSavedProperty] = useState(null);
 
-    useEffect(() => {
+  useEffect(() => {
     try {
       const storedProperty = sessionStorage.getItem("selectedProperty");
 
@@ -23,7 +25,15 @@ const PropertyDetails = ({ propertyDetails }) => {
   }, []);
 
   // Prefer complete API details; use saved search data as fallback.
-  const property = propertyDetails || savedProperty;
+  const property = propertyDetails
+  ? {
+      ...savedProperty,
+      ...propertyDetails,
+      _displayImage:
+        propertyDetails?._displayImage ||
+        savedProperty?._displayImage,
+    }
+  : savedProperty;
 
   if (!property) {
     return (
@@ -52,74 +62,76 @@ const PropertyDetails = ({ propertyDetails }) => {
   } = property;
 
   const amenities = Array.isArray(property.amenities)
-  ? property.amenities
-  : [];
+    ? property.amenities
+    : [];
 
-  const savedImage = property._displayImage;
+const savedImage = property?._displayImage;
 
 const coverImage =
-  (typeof savedImage === "string" ? savedImage : savedImage?.src) ||
-  (typeof coverPhoto === "string"
-    ? coverPhoto
-    : coverPhoto?.url_1 || coverPhoto?.url || "");
+  (typeof savedImage === "string" && savedImage) ||
+  (coverPhoto?.id
+    ? `https://images.bayut.com/thumbnails/${coverPhoto.id}-1066x800.jpeg`
+    : "");
 
 
-const propertyTitle =
-  typeof title === "string" ? title : title?.en || "Property";
+  const propertyTitle =
+    typeof title === "string" ? title : title?.en || "Property";
 
-const propertyDescription =
-  typeof description === "string"
-    ? description
-    : description?.en || "Description unavailable.";
+  const propertyDescription =
+    typeof description === "string"
+      ? description
+      : description?.en || "Description unavailable.";
 
-const mobile = phoneNumber?.mobile || phoneNumber?.phone;
-const whatsapp = phoneNumber?.whatsapp;
+  const sanitizedDescription = DOMPurify.sanitize(propertyDescription);
 
-const whatsappLink = whatsapp
-  ? `https://wa.me/${whatsapp.replace(/\D/g, "")}`
-  : null;
+  const mobile = phoneNumber?.mobile || phoneNumber?.phone;
+  const whatsapp = phoneNumber?.whatsapp;
+
+  const whatsappLink = whatsapp
+    ? `https://wa.me/${whatsapp.replace(/\D/g, "")}`
+    : null;
 
   return (
     <Box maxWidth="1000px" margin="auto" p="4">
-        {!propertyDetails && (
-            <Box
-                bg="orange.50"
-                color="orange.800"
-                p="3"
-                borderRadius="md"
-                mb="4"
-            >
-                Showing available search results. Additional property details
-                are temporarily unavailable.
-            </Box>
-        )}
+      {!propertyDetails && (
+        <Box
+          bg="orange.50"
+          color="orange.800"
+          p="3"
+          borderRadius="md"
+          mb="4"
+        >
+          Showing available search results. Additional property details
+          are temporarily unavailable.
+        </Box>
+      )}
       <Box width="full" p="6">
         {coverImage ? (
-  <Image
-    src={coverImage}
-    alt={propertyTitle}
-    width="100%"
-    height={{ base: "250px", md: "450px" }}
-    objectFit="cover"
-    borderRadius="lg"
-    mb="6"
-  />
-) : (
-  <Box
-    width="100%"
-    height="300px"
-    bg="gray.100"
-    borderRadius="lg"
-    display="flex"
-    alignItems="center"
-    justifyContent="center"
-    mb="6"
-  >
-    <Text color="gray.500">
-      Property image unavailable
-    </Text>
-  </Box>
-)}
+          <Image
+            src={coverImage}
+            alt={propertyTitle}
+            width="100%"
+            height={{ base: "250px", md: "450px" }}
+            objectFit="cover"
+            borderRadius="lg"
+            mb="6"
+          />
+        ) : (
+          <Box
+            width="100%"
+            height="300px"
+            bg="gray.100"
+            borderRadius="lg"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            mb="6"
+          >
+            <Text color="gray.500">
+              Property image unavailable
+            </Text>
+          </Box>
+        )}
         <Flex
           paddingTop="2"
           alignItems="center"
@@ -155,69 +167,89 @@ const whatsappLink = whatsapp
             {propertyTitle}
           </Text>
 
-          <Text lineHeight="2" color="gray.600" whiteSpace="pre-line">
-            {propertyDescription}
-          </Text>
+          <Box
+            lineHeight="2"
+            color="gray.600"
+            sx={{
+              "& ul": {
+                paddingLeft: "24px",
+                marginBottom: "16px",
+              },
+              "& li": {
+                marginBottom: "8px",
+                listStyleType: "disc",
+              },
+              "& strong": {
+                fontWeight: "bold",
+              },
+              "& p": {
+                marginBottom: "16px",
+              },
+            }}
+            dangerouslySetInnerHTML={{
+              __html: sanitizedDescription,
+            }}
+          />
         </Box>
 
         <Box
-  mt="8"
-  p="5"
-  border="1px"
-  borderColor="gray.200"
-  borderRadius="lg"
-  boxShadow="sm"
->
-  <Text fontSize="xl" fontWeight="bold" mb="4">
-    Contact Agent
-  </Text>
+          mt="8"
+          p="5"
+          border="1px"
+          borderColor="gray.200"
+          borderRadius="lg"
+          boxShadow="sm"
+        >
+          <Text fontSize="xl" fontWeight="bold" mb="4">
+            Contact Agent
+          </Text>
 
-  <Flex alignItems="center" gap="4">
-    <Avatar
-      size="lg"
-      src={agency?.logo?.url}
-      name={agency?.name}
-    />
+          <Flex alignItems="center" gap="4">
+            <Avatar
+              size="lg"
+              src={agency?.logo?.url}
+              name={agency?.name}
+            />
 
-    <Box>
-      <Text fontWeight="bold" fontSize="lg">
-        {agency?.name}
-      </Text>
+            <Box>
+              <Text fontWeight="bold" fontSize="lg">
+                {agency?.name}
+              </Text>
 
-      <Text color="gray.600">
-        {contactName || "Property Agent"}
-      </Text>
-    </Box>
-  </Flex>
+              <Text color="gray.600">
+                {contactName || "Property Agent"}
+              </Text>
+            </Box>
+          </Flex>
 
-  {mobile && (
-    <Box mt="4">
-      <Text color="gray.600" mb="2">
-        Phone: {mobile}
-      </Text>
+          {mobile && (
+            <Box mt="4">
+              <Text color="gray.600" mb="2">
+                Phone: {mobile}
+              </Text>
 
-      <a href={`tel:${mobile}`}>
-        <Text color="blue.500" fontWeight="bold">
-          Call Agent
-        </Text>
-      </a>
-    </Box>
-  )}
+              <a href={`tel:${mobile}`}>
+                <Text color="blue.500" fontWeight="bold">
+                  Call Agent
+                </Text>
+              </a>
+            </Box>
+          )}
 
-  {whatsappLink && (
-    <Box mt="3">
-      <a
-        href={whatsappLink}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <Text color="green.500" fontWeight="bold">
-          Contact on WhatsApp
-        </Text>
-      </a>
-    </Box>
-  )}
-</Box>
+          {whatsappLink && (
+            <Box mt="3">
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Text color="green.500" fontWeight="bold">
+                  Contact on WhatsApp
+                </Text>
+              </a>
+            </Box>
+          )}
+        </Box>
 
         <Flex
           flexWrap="wrap"
