@@ -148,7 +148,14 @@ const coverImage =
             </Text>
           </Flex>
 
-          <Avatar size="sm" src={agency?.logo?.url} />
+          <Avatar
+            size="sm"
+            src={
+              agency?.logo?.id
+                ? `https://images.bayut.com/thumbnails/${agency.logo.id}-400x300.jpeg`
+                : undefined
+            }
+          />
         </Flex>
 
         <Flex

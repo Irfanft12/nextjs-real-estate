@@ -46,7 +46,9 @@ const imageUrl =
 
   const [imageSrc, setImageSrc] = useState(imageUrl);
 
-  const agencyLogo = agency?.logo?.url;
+  const agencyLogo = agency?.logo?.id
+  ? `https://images.bayut.com/thumbnails/${agency.logo.id}-400x300.jpeg`
+  : undefined;
 
   return (
     <Link href={`/property/${externalID}`} passHref>
