@@ -4,7 +4,7 @@ import { FaBed, FaBath } from "react-icons/fa";
 import { BsGridFill } from "react-icons/bs";
 import { GoVerified } from "react-icons/go";
 import millify from "millify";
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
 import { baseUrl, fetchApi } from "../../utils/fetchApi";
 
@@ -82,7 +82,7 @@ const coverImage =
       ? description
       : description?.en || "Description unavailable.";
 
-  const sanitizedDescription = DOMPurify.sanitize(propertyDescription);
+  const sanitizedDescription = sanitizeHtml(propertyDescription);
 
   const mobile = phoneNumber?.mobile || phoneNumber?.phone;
   const whatsapp = phoneNumber?.whatsapp;
