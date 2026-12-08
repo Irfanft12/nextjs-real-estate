@@ -4,7 +4,7 @@ import { FaBed, FaBath } from "react-icons/fa";
 import { BsGridFill } from "react-icons/bs";
 import { GoVerified } from "react-icons/go";
 import millify from "millify";
-import sanitizeHtml from "sanitize-html";
+import sanitizeHtml from "@mdaemon/sanitize-html";
 
 import { baseUrl, fetchApi } from "../../utils/fetchApi";
 

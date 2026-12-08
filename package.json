@@ -12,6 +12,7 @@
     "@chakra-ui/react": "^2.2.4",
     "@emotion/react": "^11.9.3",
     "@emotion/styled": "^11.9.3",
+    "@mdaemon/sanitize-html": "^2.18.1",
     "axios": "^0.27.2",
     "framer-motion": "^6.5.0",
     "millify": "^4.0.0",
@@ -20,8 +21,7 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-horizontal-scrolling-menu": "^3.1.0",
-    "react-icons": "^4.4.0",
-    "sanitize-html": "^2.18.2"
+    "react-icons": "^4.4.0"
   },
   "devDependencies": {
     "eslint": "8.19.0",
