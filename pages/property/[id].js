@@ -12,6 +12,7 @@ const PropertyDetails = ({ propertyDetails }) => {
   
   const [savedProperty, setSavedProperty] = useState(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const showPreviousImage = () => {
   setActiveImageIndex((currentIndex) =>
@@ -64,9 +65,14 @@ const showNextImage = () => {
   : [];
 
   useEffect(() => {
-  if (galleryImages.length <= 1) return;
+  if (galleryImages.length <= 1 && !isLightboxOpen) return;
 
   const handleKeyDown = (event) => {
+    if (event.key === "Escape" && isLightboxOpen) {
+      setIsLightboxOpen(false);
+      return;
+    }
+
     if (
       event.target.tagName === "INPUT" ||
       event.target.tagName === "TEXTAREA" ||
@@ -75,7 +81,7 @@ const showNextImage = () => {
       return;
     }
 
-    if (event.key === "ArrowLeft") {
+    if (event.key === "ArrowLeft" && galleryImages.length > 1) {
       setActiveImageIndex((currentIndex) =>
         currentIndex === 0
           ? galleryImages.length - 1
@@ -83,7 +89,7 @@ const showNextImage = () => {
       );
     }
 
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" && galleryImages.length > 1) {
       setActiveImageIndex((currentIndex) =>
         currentIndex === galleryImages.length - 1
           ? 0
@@ -97,7 +103,17 @@ const showNextImage = () => {
   return () => {
     window.removeEventListener("keydown", handleKeyDown);
   };
-}, [galleryImages.length]);
+}, [galleryImages.length, isLightboxOpen]);
+
+useEffect(() => {
+  if (!isLightboxOpen) return;
+
+  document.body.style.overflow = "hidden";
+
+  return () => {
+    document.body.style.overflow = "";
+  };
+}, [isLightboxOpen]);
 
   if (!property) {
     return (
@@ -184,6 +200,8 @@ const coverImage =
               height={{ base: "250px", md: "450px" }}
               objectFit="cover"
               borderRadius="lg"
+              cursor="pointer"
+              onClick={() => setIsLightboxOpen(true)}
             />
             {galleryImages.length > 1 && (
   <>
@@ -434,6 +452,67 @@ const coverImage =
           </Box>
         )}
       </Box>
+      {isLightboxOpen && (
+        <Box
+          position="fixed"
+          top="0"
+          left="0"
+          width="100vw"
+          height="100vh"
+          bg="black"
+          zIndex="9999"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
+          <Text
+            position="absolute"
+            top="5"
+            left="5"
+            color="white"
+            fontSize="lg"
+          >
+            {activeImageIndex + 1} / {galleryImages.length}
+          </Text>
+          <Image
+            src={galleryImages[activeImageIndex] || coverImage}
+            alt={propertyTitle}
+            maxWidth="90%"
+            maxHeight="85vh"
+            objectFit="contain"
+          />
+          <Button
+            position="absolute"
+            left="5"
+            top="50%"
+            transform="translateY(-50%)"
+            onClick={showPreviousImage}
+            isDisabled={galleryImages.length <= 1}
+          >
+            &#10094;
+          </Button>
+
+          <Button
+            position="absolute"
+            right="5"
+            top="50%"
+            transform="translateY(-50%)"
+            onClick={showNextImage}
+            isDisabled={galleryImages.length <= 1}
+          >
+            &#10095;
+          </Button>
+
+          <Button
+            position="absolute"
+            top="5"
+            right="5"
+            onClick={() => setIsLightboxOpen(false)}
+          >
+            ✕
+          </Button>
+        </Box>
+      )}
     </Box>
   );
 };
