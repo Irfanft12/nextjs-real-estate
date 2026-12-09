@@ -54,6 +54,51 @@ const showNextImage = () => {
     }
   : savedProperty;
 
+  const galleryImages = Array.isArray(property?.photos)
+  ? property.photos
+      .filter((photo) => photo?.id)
+      .map(
+        (photo) =>
+          `https://images.bayut.com/thumbnails/${photo.id}-1066x800.jpeg`
+      )
+  : [];
+
+  useEffect(() => {
+  if (galleryImages.length <= 1) return;
+
+  const handleKeyDown = (event) => {
+    if (
+      event.target.tagName === "INPUT" ||
+      event.target.tagName === "TEXTAREA" ||
+      event.target.isContentEditable
+    ) {
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      setActiveImageIndex((currentIndex) =>
+        currentIndex === 0
+          ? galleryImages.length - 1
+          : currentIndex - 1
+      );
+    }
+
+    if (event.key === "ArrowRight") {
+      setActiveImageIndex((currentIndex) =>
+        currentIndex === galleryImages.length - 1
+          ? 0
+          : currentIndex + 1
+      );
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, [galleryImages.length]);
+
   if (!property) {
     return (
       <Text p="5">
@@ -93,43 +138,7 @@ const coverImage =
     ? `https://images.bayut.com/thumbnails/${coverPhoto.id}-1066x800.jpeg`
     : "");
 
-  const galleryImages = Array.isArray(photos)
-  ? photos
-      .filter((photo) => photo?.id)
-      .map(
-        (photo) =>
-          `https://images.bayut.com/thumbnails/${photo.id}-1066x800.jpeg`
-      )
-  : [];
-
-    useEffect(() => {
-      if (galleryImages.length <= 1) return;
-
-      const handleKeyDown = (event) => {
-        const tagName = event.target.tagName;
-        
-        if (
-          tagName === "INPUT" ||
-          tagName === "TEXTAREA" ||
-          event.target.isContentEditable
-        ) {
-          return;
-        }
-        if (event.key === "ArrowLeft") {
-          showPreviousImage();
-        }
-
-        if (event.key === "ArrowRight") {
-          showNextImage();
-        }
-      };
-
-      window.addEventListener("keydown", handleKeyDown);
-
-      return () => {
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    }, [galleryImages.length]);
+    
 
   const propertyTitle =
     typeof title === "string" ? title : title?.en || "Property";
