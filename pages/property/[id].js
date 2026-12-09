@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Box, Flex, Text, Avatar, Image } from "@chakra-ui/react";
+import { Box, Flex, Text, Avatar, Image, Button } from "@chakra-ui/react";
 import { FaBed, FaBath } from "react-icons/fa";
 import { BsGridFill } from "react-icons/bs";
 import { GoVerified } from "react-icons/go";
@@ -13,6 +13,22 @@ const PropertyDetails = ({ propertyDetails }) => {
   const [savedProperty, setSavedProperty] = useState(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
+  const showPreviousImage = () => {
+  setActiveImageIndex((currentIndex) =>
+    currentIndex === 0
+      ? galleryImages.length - 1
+      : currentIndex - 1
+  );
+};
+
+const showNextImage = () => {
+  setActiveImageIndex((currentIndex) =>
+    currentIndex === galleryImages.length - 1
+      ? 0
+      : currentIndex + 1
+  );
+};
+
   useEffect(() => {
     try {
       const storedProperty = sessionStorage.getItem("selectedProperty");
@@ -24,6 +40,8 @@ const PropertyDetails = ({ propertyDetails }) => {
       console.error("Unable to load saved property:", error);
     }
   }, []);
+
+
 
   // Prefer complete API details; use saved search data as fallback.
   const property = propertyDetails
@@ -84,6 +102,35 @@ const coverImage =
       )
   : [];
 
+    useEffect(() => {
+      if (galleryImages.length <= 1) return;
+
+      const handleKeyDown = (event) => {
+        const tagName = event.target.tagName;
+        
+        if (
+          tagName === "INPUT" ||
+          tagName === "TEXTAREA" ||
+          event.target.isContentEditable
+        ) {
+          return;
+        }
+        if (event.key === "ArrowLeft") {
+          showPreviousImage();
+        }
+
+        if (event.key === "ArrowRight") {
+          showNextImage();
+        }
+      };
+
+      window.addEventListener("keydown", handleKeyDown);
+
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown);
+      };
+    }, [galleryImages.length]);
+
   const propertyTitle =
     typeof title === "string" ? title : title?.en || "Property";
 
@@ -117,6 +164,7 @@ const coverImage =
       )}
       <Box width="full" p="6">
         {(galleryImages.length > 0 || coverImage) ? (
+          <Box position="relative" mb="4">
             <Image
               src={
                 galleryImages[activeImageIndex] ||
@@ -127,11 +175,40 @@ const coverImage =
               height={{ base: "250px", md: "450px" }}
               objectFit="cover"
               borderRadius="lg"
-              mb="4"
             />
-          ) : (
-            <Text>No image available</Text>
+            {galleryImages.length > 1 && (
+  <>
+              {/* Previous button */}
+              <Button
+                position="absolute"
+                left="3"
+                top="50%"
+                transform="translateY(-50%)"
+                borderRadius="full"
+                colorScheme="blackAlpha"
+                onClick={showPreviousImage}
+              >
+                &#10094;
+              </Button>
+
+              {/* Next button */}
+              <Button
+                position="absolute"
+                right="3"
+                top="50%"
+                transform="translateY(-50%)"
+                borderRadius="full"
+                colorScheme="blackAlpha"
+                onClick={showNextImage}
+              >
+                &#10095;
+              </Button>
+            </>
           )}
+          </Box>
+        ) : (
+          <Text>No image available</Text>
+        )}
           {galleryImages.length > 1 && (
             <Flex gap="3" overflowX="auto" pb="2">
               {galleryImages.map((image, index) => (
