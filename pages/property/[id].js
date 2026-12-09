@@ -11,6 +11,7 @@ import { baseUrl, fetchApi } from "../../utils/fetchApi";
 const PropertyDetails = ({ propertyDetails }) => {
   
   const [savedProperty, setSavedProperty] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     try {
@@ -45,6 +46,7 @@ const PropertyDetails = ({ propertyDetails }) => {
 
   const {
     coverPhoto,
+    photos,
     price,
     rentFrequency,
     rooms,
@@ -73,6 +75,14 @@ const coverImage =
     ? `https://images.bayut.com/thumbnails/${coverPhoto.id}-1066x800.jpeg`
     : "");
 
+  const galleryImages = Array.isArray(photos)
+  ? photos
+      .filter((photo) => photo?.id)
+      .map(
+        (photo) =>
+          `https://images.bayut.com/thumbnails/${photo.id}-1066x800.jpeg`
+      )
+  : [];
 
   const propertyTitle =
     typeof title === "string" ? title : title?.en || "Property";
@@ -106,32 +116,44 @@ const coverImage =
         </Box>
       )}
       <Box width="full" p="6">
-        {coverImage ? (
-          <Image
-            src={coverImage}
-            alt={propertyTitle}
-            width="100%"
-            height={{ base: "250px", md: "450px" }}
-            objectFit="cover"
-            borderRadius="lg"
-            mb="6"
-          />
-        ) : (
-          <Box
-            width="100%"
-            height="300px"
-            bg="gray.100"
-            borderRadius="lg"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            mb="6"
-          >
-            <Text color="gray.500">
-              Property image unavailable
-            </Text>
-          </Box>
-        )}
+        {(galleryImages.length > 0 || coverImage) ? (
+            <Image
+              src={
+                galleryImages[activeImageIndex] ||
+                coverImage
+              }
+              alt={propertyTitle}
+              width="100%"
+              height={{ base: "250px", md: "450px" }}
+              objectFit="cover"
+              borderRadius="lg"
+              mb="4"
+            />
+          ) : (
+            <Text>No image available</Text>
+          )}
+          {galleryImages.length > 1 && (
+            <Flex gap="3" overflowX="auto" pb="2">
+              {galleryImages.map((image, index) => (
+                <Image
+                  key={index}
+                  src={image}
+                  alt={`Property image ${index + 1}`}
+                  boxSize="100px"
+                  objectFit="cover"
+                  borderRadius="md"
+                  cursor="pointer"
+                  border={
+                    activeImageIndex === index
+                      ? "3px solid teal"
+                      : "2px solid transparent"
+                  }
+                  onClick={() => setActiveImageIndex(index)}
+                  flexShrink={0}
+                />
+              ))}
+            </Flex>
+          )}
         <Flex
           paddingTop="2"
           alignItems="center"
