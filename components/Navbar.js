@@ -17,7 +17,7 @@ const Navbar = () => {
     const [searchText, setSearchText] = useState("");
     const [locations, setLocations] = useState([]);
     const [selectedLocation, setSelectedLocation] = useState(null);
-    const [purpose, setPurpose] = useState("for-sale");
+    const [purpose, setPurpose] = useState("for-rent");
 
     const router = useRouter();
 
@@ -122,13 +122,6 @@ const Navbar = () => {
                 mx={{ base: "0", md: "6" }}
             >
                 <Flex gap="2" flexShrink={0}>
-                    <Button
-                        colorScheme={purpose === "for-sale" ? "blue" : "gray"}
-                        variant={purpose === "for-sale" ? "solid" : "outline"}
-                        onClick={() => handlePurposeChange("for-sale")}
-                    >
-                        Buy
-                    </Button>
 
                     <Button
                         colorScheme={purpose === "for-rent" ? "blue" : "gray"}
@@ -137,6 +130,15 @@ const Navbar = () => {
                     >
                         Rent
                     </Button>
+                    <Button
+                        colorScheme={purpose === "for-sale" ? "blue" : "gray"}
+                        variant={purpose === "for-sale" ? "solid" : "outline"}
+                        onClick={() => handlePurposeChange("for-sale")}
+                    >
+                        Buy
+                    </Button>
+
+                    
                 </Flex>
                 <Flex gap="2" width="100%">
                     <Box

@@ -19,9 +19,16 @@ const Banner = (props) => (
         <br />
         {props.desc2}
       </Text>
-      <Button fontSize="xl">
-        <Link href={props.linkName}>{props.buttonText}</Link>
-      </Button>
+      <Link href={props.linkName} passHref>
+        <Button
+          as="a"
+          fontSize="xl"
+          colorScheme="blue"
+          size="lg"
+        >
+          {props.buttonText}
+        </Button>
+      </Link>
     </Box>
   </Flex>
 )
@@ -30,7 +37,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
 
   return (
     <Box>
-      <Banner 
+      <Banner
         purpose="RENT A HOME"
         imageUrl="https://bayut-production.s3.eu-central-1.amazonaws.com/image/145426814/33973352624c48628e41f2ec460faba4"
         title1="Rental Homes for"
@@ -39,7 +46,7 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
         desc2="and more"
         buttonText="Explore Renting"
         linkName="/search?purpose=for-rent"
-        />
+      />
       <Flex flexWrap="wrap">
         {
           propertiesForRent.slice(0, 6).map((property) => (
@@ -56,9 +63,9 @@ export default function Home({ propertiesForSale, propertiesForRent }) {
         desc2="and more"
         buttonText="Explore Buying"
         linkName="/search?purpose=for-sale"
-       />
-       <Flex flexWrap="wrap">
-       {
+      />
+      <Flex flexWrap="wrap">
+        {
           propertiesForSale.slice(0, 6).map((property) => (
             <Property property={property} key={property.externalID} />
           ))
